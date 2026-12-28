@@ -33,6 +33,31 @@ func otherFingerCountsAreUntouched(fingers: Int) {
     #expect(rewrite(&rewriter, .leftMouseUp, fingers: 3) == (.leftMouseUp, 0))
 }
 
+/// The test macros can't call mutating methods themselves.
+private func interrupt(_ rewriter: inout ClickRewriter) -> CGEvent? { rewriter.interrupt() }
+
+@Test(arguments: [(CGEventType.leftMouseDown, CGEventType.leftMouseUp), (.rightMouseDown, .rightMouseUp)])
+func interruptingAMiddleClickReleasesItOnce(down: CGEventType, up: CGEventType) throws {
+    var rewriter = ClickRewriter()
+    _ = rewrite(&rewriter, down, fingers: 3)
+    let release = try #require(interrupt(&rewriter))
+    #expect(release.type == .otherMouseUp)
+    #expect(release.getIntegerValueField(.mouseEventButtonNumber) == 2)
+    #expect(interrupt(&rewriter) == nil)
+    #expect(rewrite(&rewriter, up, fingers: 3).0 == up)
+    #expect(rewrite(&rewriter, down, fingers: 3) == (.otherMouseDown, 2))
+}
+
+@Test func interruptingAnythingElseReleasesNothing() {
+    var rewriter = ClickRewriter()
+    #expect(interrupt(&rewriter) == nil)
+    _ = rewrite(&rewriter, .leftMouseDown, fingers: 1)
+    #expect(interrupt(&rewriter) == nil)
+    _ = rewrite(&rewriter, .leftMouseDown, fingers: 3)
+    _ = rewrite(&rewriter, .leftMouseUp, fingers: 3)
+    #expect(interrupt(&rewriter) == nil)
+}
+
 @Test func readsFingersOnlyOnMouseDown() {
     var rewriter = ClickRewriter()
     var reads = 0
