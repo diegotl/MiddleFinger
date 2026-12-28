@@ -4,7 +4,7 @@
 
 <h1 align="center">MiddleFinger</h1>
 
-<p align="center">Click your Magic Mouse with three fingers to get a middle click.</p>
+<p align="center">Click your Magic Mouse or trackpad with three fingers to get a middle click.</p>
 
 <p align="center"><a href="https://middlefinger.click">middlefinger.click</a></p>
 
@@ -15,7 +15,7 @@ A tiny macOS menu bar app. Open links in new tabs, close tabs, and middle-drag i
 1. [Download MiddleFinger](https://github.com/diegotl/MiddleFinger/releases/latest/download/MiddleFinger.zip) and unzip it.
 2. Move it to your Applications folder and open it.
 
-You need macOS 14 or later and a Magic Mouse.
+You need macOS 14 or later and a Magic Mouse or trackpad.
 
 ### Build it yourself
 
@@ -36,11 +36,13 @@ MiddleFinger has to change clicks in other apps, so macOS needs your permission.
 - **macOS 27.3 or later:** in System Settings → Privacy & Security → System & App Protection Override, click **+**, choose MiddleFinger, then **Override System Protections**.
 - **Earlier versions:** turn on MiddleFinger in System Settings → Privacy & Security → Accessibility.
 
-macOS shows a broad warning for this permission. MiddleFinger only reads touches on the mouse and changes mouse clicks.
+macOS shows a broad warning for this permission. MiddleFinger only reads touches on the mouse and trackpad and changes mouse clicks.
 
 ## Use it
 
-Rest three fingers on the mouse and click. One, two or four fingers work as usual.
+Rest three fingers on the mouse or trackpad and click. One, two or four fingers work as usual. On a trackpad, press until it clicks. If you use Tap to Click, a three-finger tap works too, unless you've set that tap to Look Up.
+
+Trackpad clicks stay off while macOS three-finger drag is on, because macOS reports those drags as clicks. To use them, turn it off in System Settings → Accessibility → Pointer Control → Trackpad Options. If you only want the mouse, untick **Trackpad Click** in the menu.
 
 Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu. **Open at Login** starts MiddleFinger with your Mac.
 
