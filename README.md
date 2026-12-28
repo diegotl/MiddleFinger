@@ -1,0 +1,49 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="MiddleFinger icon: a cartoon glove resting three fingers on a Magic Mouse">
+</p>
+
+<h1 align="center">MiddleFinger</h1>
+
+<p align="center">Click your Magic Mouse with three fingers to get a middle click.</p>
+
+A tiny macOS menu bar app. Open links in new tabs, close tabs, and middle-drag in apps that support it. No settings to learn, no network access.
+
+## Install
+
+You need macOS 14 or later, a Magic Mouse, and Xcode 26 or later to build it.
+
+```sh
+git clone https://github.com/diegotl/MiddleFinger.git
+cd MiddleFinger
+make app
+cp -R build/MiddleFinger.app /Applications/
+open /Applications/MiddleFinger.app
+```
+
+## Allow access
+
+MiddleFinger has to change clicks in other apps, so macOS needs your permission. The app shows these steps when it opens:
+
+- **macOS 27.3 or later:** in System Settings → Privacy & Security → System & App Protection Override, click **+**, choose MiddleFinger, then **Override System Protections**.
+- **Earlier versions:** turn on MiddleFinger in System Settings → Privacy & Security → Accessibility.
+
+macOS shows a broad warning for this permission. MiddleFinger only reads touches on the mouse and changes mouse clicks.
+
+## Use it
+
+Rest three fingers on the mouse and click. One, two or four fingers work as usual.
+
+Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu.
+
+## Good to know
+
+- It reads touches through Apple's private `MultitouchSupport` framework, so a macOS update could break it, and it can't be on the App Store.
+- Without an Apple Development certificate, you may need to allow access again after each rebuild.
+
+## Develop
+
+`make test` runs the tests. `make app` builds the app into `build/`.
+
+## License
+
+[MIT](LICENSE)
