@@ -6,6 +6,8 @@
 
 <p align="center">Click your Magic Mouse with three fingers to get a middle click.</p>
 
+<p align="center"><a href="https://middlefinger.click">middlefinger.click</a></p>
+
 A tiny macOS menu bar app. Open links in new tabs, close tabs, and middle-drag in apps that support it. No settings to learn, no network access.
 
 ## Install
