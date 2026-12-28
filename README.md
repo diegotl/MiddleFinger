@@ -44,6 +44,10 @@ Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu. *
 
 `make test` runs the tests. `make app` builds the app into `build/`.
 
+## Support
+
+Is MiddleFinger useful to you? [Buy me a coffee](https://buymeacoffee.com/diegotrevisan) ☕️
+
 ## License
 
 [MIT](LICENSE)
