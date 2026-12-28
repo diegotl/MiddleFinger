@@ -10,7 +10,14 @@ A tiny macOS menu bar app. Open links in new tabs, close tabs, and middle-drag i
 
 ## Install
 
-You need macOS 14 or later, a Magic Mouse, and Xcode 26 or later to build it.
+1. [Download MiddleFinger](https://github.com/diegotl/MiddleFinger/releases/latest/download/MiddleFinger.zip) and unzip it.
+2. Move it to your Applications folder and open it.
+
+You need macOS 14 or later and a Magic Mouse.
+
+### Build it yourself
+
+You need Xcode 26 or later.
 
 ```sh
 git clone https://github.com/diegotl/MiddleFinger.git
@@ -38,7 +45,7 @@ Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu. *
 ## Good to know
 
 - It reads touches through Apple's private `MultitouchSupport` framework, so a macOS update could break it, and it can't be on the App Store.
-- Without an Apple Development certificate, you may need to allow access again after each rebuild.
+- If you build it yourself without an Apple certificate, you may need to allow access again after each rebuild.
 
 ## Develop
 

@@ -4,8 +4,6 @@ APP := build/MiddleFinger.app
 SIGN_ID ?= $(or $(shell security find-identity -v -p codesigning | awk '/Developer ID Application/ {d = $$2} /Apple Development/ {a = $$2} END {print d ? d : a}'),-)
 
 DIST_ID ?= Developer ID Application
-# Saved once with: xcrun notarytool store-credentials MiddleFinger
-NOTARY_PROFILE ?= MiddleFinger
 ZIP := build/MiddleFinger.zip
 
 .PHONY: app dist notarize test clean
@@ -30,9 +28,9 @@ dist: build/icon/Assets.car
 	$(call bundle,"$$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/MiddleFinger",--options runtime --timestamp --sign "$(DIST_ID)")
 	rm -f $(ZIP) && ditto -c -k --keepParent $(APP) $(ZIP)
 
-# Has Apple check the build, so it opens on other Macs without a warning.
+# Has Apple check the build, so it opens on other Macs without a warning. Needs a logged-in `asc`.
 notarize: dist
-	xcrun notarytool submit $(ZIP) --keychain-profile "$(NOTARY_PROFILE)" --wait
+	asc notarization submit --file $(ZIP) --wait --timeout 8m
 	xcrun stapler staple $(APP)
 	rm -f $(ZIP) && ditto -c -k --keepParent $(APP) $(ZIP)
 
