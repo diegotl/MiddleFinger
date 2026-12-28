@@ -41,6 +41,16 @@ struct ClickRewriter {
         }
     }
 
+    /// Call when clicks may go past unseen. If a middle click is in progress, its mouse-up could be one of
+    /// them, so this returns a middle-up to post. The real mouse-up, if it still reaches us, stays as it is.
+    mutating func interrupt() -> CGEvent? {
+        guard isMiddleClick else { return nil }
+        isMiddleClick = false
+        return CGEvent(
+            mouseEventSource: nil, mouseType: .otherMouseUp,
+            mouseCursorPosition: CGEvent(source: nil)?.location ?? .zero, mouseButton: .center)
+    }
+
     private func makeMiddle(_ event: CGEvent, _ type: CGEventType) {
         event.type = type
         event.setIntegerValueField(.mouseEventButtonNumber, value: Int64(CGMouseButton.center.rawValue))

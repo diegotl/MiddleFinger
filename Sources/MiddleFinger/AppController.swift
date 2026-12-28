@@ -24,16 +24,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if self?.tap != nil, TrackpadClick.isTapActive { ClickRewriter.postMiddleClick() }
         }
         touchDevices.start()
-        if startEventTap() { return }
-
-        log.notice("Waiting for access")
-        Access.request()
-        showAccessWindow()
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] timer in
-            guard let self, self.startEventTap() else { return }
-            timer.invalidate()
-            self.accessWindow?.close()
+        if !startEventTap() {
+            log.notice("Waiting for access")
+            Access.request()
+            showAccessWindow()
         }
+        // Runs for as long as the app does, because access can be taken away at any time.
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.checkAccess() }
         RunLoop.main.add(timer, forMode: .common)
     }
 
@@ -144,6 +141,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Event tap
 
+    private func checkAccess() {
+        if tap == nil {
+            if startEventTap() { accessWindow?.close() }
+        } else if !Access.isGranted {
+            log.notice("Access was taken away")
+            stopEventTap()
+        }
+    }
+
     private func startEventTap() -> Bool {
         guard Access.isGranted else { return false }
         tap = CGEvent.tapCreate(
@@ -164,9 +170,28 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return true
     }
 
+    /// Without access, a tap left in place can block every click on the Mac.
+    private func stopEventTap() {
+        guard let tap else { return }
+        CGEvent.tapEnable(tap: tap, enable: false)
+        CFMachPortInvalidate(tap)  // Also removes it from the run loop.
+        self.tap = nil
+        releaseMiddleButton()
+        updateMenuBar()
+    }
+
+    private func releaseMiddleButton() {
+        guard let release = rewriter.interrupt() else { return }
+        release.post(tap: .cgSessionEventTap)
+        log.notice("Released an interrupted middle click")
+    }
+
     private func handle(_ event: CGEvent, type: CGEventType) {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            log.notice("Event tap disabled by the system")
+            releaseMiddleButton()
+            // Without access, leave it off for `checkAccess()` to remove.
+            if let tap, Access.isGranted { CGEvent.tapEnable(tap: tap, enable: true) }
         } else {
             if type == .leftMouseDown || type == .rightMouseDown { touchDevices.cancelTaps() }
             rewriter.rewrite(event, type: type, fingers: touchDevices.fingers(includingTrackpads: TrackpadClick.isActive))
