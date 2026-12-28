@@ -6,7 +6,7 @@ import os
 let log = Logger(subsystem: "local.middlefinger", category: "app")
 
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private let mouse = MagicMouse()
+    private let touchDevices = TouchDevices()
     private var rewriter = ClickRewriter()
     private var tap: CFMachPort?
 
@@ -14,12 +14,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let allowItem = NSMenuItem(title: "Allow Access…", action: #selector(showAccessWindow), keyEquivalent: "")
     private let iconMenu = NSMenu()
+    private let trackpadItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "Open at Login", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
     private var accessWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setUpMenuBar()
-        mouse.start()
+        touchDevices.onThreeFingerTap = { [weak self] in
+            if self?.tap != nil, TrackpadClick.isTapActive { ClickRewriter.postMiddleClick() }
+        }
+        touchDevices.start()
         if startEventTap() { return }
 
         log.notice("Waiting for access")
@@ -41,6 +45,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(statusLine)
         menu.addItem(allowItem)
         menu.addItem(.separator())
+        trackpadItem.target = self
+        menu.addItem(trackpadItem)
         for icon in MenuBarIcon.allCases {
             let item = NSMenuItem(title: icon.title, action: #selector(selectIcon), keyEquivalent: "")
             item.target = self
@@ -60,6 +66,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
         updateIcon()
+        updateTrackpadItem()
         updateLoginItem()
         updateMenuBar()
     }
@@ -85,9 +92,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.button?.appearsDisabled = !running
     }
 
-    /// The user can also change this in System Settings, so check it each time the menu opens.
+    /// The user can also change these in System Settings, so check them each time the menu opens.
     func menuNeedsUpdate(_ menu: NSMenu) {
+        updateTrackpadItem()
         updateLoginItem()
+    }
+
+    private func updateTrackpadItem() {
+        let blocked = TrackpadClick.isBlockedByThreeFingerDrag
+        trackpadItem.title = blocked ? "Trackpad Click (off while three-finger drag is on)" : "Trackpad Click"
+        trackpadItem.state = TrackpadClick.isActive ? .on : .off
+        trackpadItem.action = blocked ? nil : #selector(toggleTrackpadClick)  // No action greys it out.
+    }
+
+    @objc private func toggleTrackpadClick() {
+        TrackpadClick.isEnabled.toggle()
+        touchDevices.rescan()
+        updateTrackpadItem()
     }
 
     private func updateLoginItem() {
@@ -147,7 +168,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
         } else {
-            rewriter.rewrite(event, type: type, fingers: mouse.fingers)
+            if type == .leftMouseDown || type == .rightMouseDown { touchDevices.cancelTaps() }
+            rewriter.rewrite(event, type: type, fingers: touchDevices.fingers(includingTrackpads: TrackpadClick.isActive))
         }
     }
 }

@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Turns a physical click into a middle click when enough fingers rest on the mouse.
+/// Turns a physical click into a middle click when three fingers rest on the mouse or trackpad.
 struct ClickRewriter {
     static let requiredFingers = 3
 
@@ -13,11 +13,12 @@ struct ClickRewriter {
     /// can't produce a middle-down followed by a left-up.
     private var isMiddleClick = false
 
-    mutating func rewrite(_ event: CGEvent, type: CGEventType, fingers: Int) {
+    /// `fingers` is only read on mouse-down.
+    mutating func rewrite(_ event: CGEvent, type: CGEventType, fingers: @autoclosure () -> Int) {
         switch type {
         // Three fingers can register as either button, depending on where they rest.
         case .leftMouseDown, .rightMouseDown:
-            isMiddleClick = fingers == Self.requiredFingers
+            isMiddleClick = fingers() == Self.requiredFingers
             if isMiddleClick { makeMiddle(event, .otherMouseDown) }
         case .leftMouseDragged, .rightMouseDragged:
             if isMiddleClick { makeMiddle(event, .otherMouseDragged) }
@@ -26,6 +27,17 @@ struct ClickRewriter {
             isMiddleClick = false
         default:
             break
+        }
+    }
+
+    /// Sends a whole middle click at the pointer, with any modifier keys being held.
+    static func postMiddleClick() {
+        let source = CGEventSource(stateID: .combinedSessionState)
+        guard let location = CGEvent(source: source)?.location else { return }
+        for type in [CGEventType.otherMouseDown, .otherMouseUp] {
+            let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: location, mouseButton: .center)
+            event?.setIntegerValueField(.mouseEventClickState, value: 1)
+            event?.post(tap: .cghidEventTap)
         }
     }
 
