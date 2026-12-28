@@ -44,6 +44,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         trackpadItem.target = self
         menu.addItem(trackpadItem)
+        loginItem.target = self
+        menu.addItem(loginItem)
         for icon in MenuBarIcon.allCases {
             let item = NSMenuItem(title: icon.title, action: #selector(selectIcon), keyEquivalent: "")
             item.target = self
@@ -54,8 +56,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let iconItem = NSMenuItem(title: "Icon", action: nil, keyEquivalent: "")
         iconItem.submenu = iconMenu
         menu.addItem(iconItem)
-        loginItem.target = self
-        menu.addItem(loginItem)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit MiddleFinger", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
 
