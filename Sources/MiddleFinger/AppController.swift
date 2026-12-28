@@ -1,10 +1,11 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 import os
 
 let log = Logger(subsystem: "local.middlefinger", category: "app")
 
-final class AppController: NSObject, NSApplicationDelegate {
+final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let mouse = MagicMouse()
     private var rewriter = ClickRewriter()
     private var tap: CFMachPort?
@@ -13,6 +14,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let allowItem = NSMenuItem(title: "Allow Access…", action: #selector(showAccessWindow), keyEquivalent: "")
     private let iconMenu = NSMenu()
+    private let loginItem = NSMenuItem(title: "Open at Login", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
     private var accessWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -49,11 +51,16 @@ final class AppController: NSObject, NSApplicationDelegate {
         let iconItem = NSMenuItem(title: "Icon", action: nil, keyEquivalent: "")
         iconItem.submenu = iconMenu
         menu.addItem(iconItem)
+        loginItem.target = self
+        menu.addItem(loginItem)
+        menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit MiddleFinger", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        menu.delegate = self
         statusItem.menu = menu
         updateIcon()
+        updateLoginItem()
         updateMenuBar()
     }
 
@@ -76,6 +83,28 @@ final class AppController: NSObject, NSApplicationDelegate {
         statusLine.title = running ? "Three-finger click is on" : "Needs access to work"
         allowItem.isHidden = running
         statusItem.button?.appearsDisabled = !running
+    }
+
+    /// The user can also change this in System Settings, so check it each time the menu opens.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        updateLoginItem()
+    }
+
+    private func updateLoginItem() {
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    }
+
+    @objc private func toggleOpenAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled { try service.unregister() } else { try service.register() }
+        } catch {
+            log.error("Couldn't change Open at Login: \(error)")
+            if service.status != .requiresApproval { NSApp.presentError(error) }
+        }
+        // The user turned it off in System Settings, and only they can turn it back on there.
+        if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        updateLoginItem()
     }
 
     @objc private func showAccessWindow() {

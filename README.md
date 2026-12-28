@@ -33,7 +33,7 @@ macOS shows a broad warning for this permission. MiddleFinger only reads touches
 
 Rest three fingers on the mouse and click. One, two or four fingers work as usual.
 
-Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu.
+Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu. **Open at Login** starts MiddleFinger with your Mac.
 
 ## Good to know
 
