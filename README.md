@@ -48,6 +48,7 @@ Prefer a ruder menu bar icon? Choose **Icon → Middle Finger** from the menu. *
 
 ## Good to know
 
+- On a trackpad, a two-finger right-click with your thumb resting on it counts as three fingers, so it gives a middle click. If that bothers you, untick **Trackpad Click** in the menu.
 - It reads touches through Apple's private `MultitouchSupport` framework, so a macOS update could break it, and it can't be on the App Store.
 - If you build it yourself without an Apple certificate, you may need to allow access again after each rebuild.
 
